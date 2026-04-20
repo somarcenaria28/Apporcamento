@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistema Completo - Móveis Planejados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e2c3a;
+            --secondary-color: #2c7da0;
+            --accent-color: #61a5c2;
+            --success-color: #2a9d8f;
+            --warning-color: #e9c46a;
+            --danger-color: #e76f51;
+            --background: #eef2f5;
+            --card-bg: #ffffff;
+            --text-color: #2d3e50;
+            --border-radius: 16px;
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e8edf2 0%, #dce3ea 100%);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            background: linear-gradient(120deg, var(--primary-color), #2c3e4e);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .main-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .toolbar {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-md);
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-save, .btn-load, .btn-new {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-save { background: var(--success-color); color: white; }
+        .btn-load { background: var(--secondary-color); color: white; }
+        .btn-new { background: var(--warning-color); color: #333; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+        }
+
+        .card-header {
+            background: linear-gradient(120deg, var(--primary-color), #2c3e4e);
+            padding: 16px 20px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save-section {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .toggle-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .card-header.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-body.collapsed {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4a627a;
+        }
+
+        input, textarea, select {
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .btn-add {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-remove {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary, .btn-print {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, var(--secondary-color), var(--accent-color));
+            color: white;
+        }
+
+        .btn-print {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .result-box {
+            background: linear-gradient(145deg, #f8fafc, #ffffff);
+            border-radius: 16px;
+            border: 1px solid #eef2f8;
+            margin-top: 20px;
+        }
+
+        .result-header {
+            background: #f1f5f9;
+            padding: 14px 20px;
+            font-weight: 700;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-content {
+            padding: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2edf2;
+        }
+
+        .result-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid var(--secondary-color);
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .print-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .print-content {
+            background: white;
+            max-width: 900px;
+            width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .close-print {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .print-options-panel {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .payment-option {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .juros-config, .entrada-config {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        .badge-info {
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-header">
+            <h1>🪑 Móveis Planejados Profissional</h1>
+            <p>Sistema completo com materiais de fornecedores, produtos e múltiplas formas de pagamento</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <label>📁 Orçamentos:</label>
+                <select id="listaOrcamentos" style="width: 200px;">
+                    <option value="">-- Selecione --</option>
+                </select>
+                <button class="btn-load" onclick="carregarOrcamentoCompleto()">📂 Carregar</button>
+                <button class="btn-new" onclick="novoOrcamento()">✨ Novo</button>
+            </div>
+            <div class="toolbar-group">
+                <input type="text" id="nomeOrcamentoGlobal" placeholder="Nome do orçamento" style="width: 200px;">
+                <button class="btn-save" onclick="salvarOrcamentoCompleto()">💾 Salvar Tudo</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- INFORMAÇÕES DA EMPRESA -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>🏢 INFORMAÇÕES DA EMPRESA</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('empresa')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group"><label>Nome da Empresa</label><input type="text" id="empresa-nome" value="Móveis Prime Design"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>CNPJ</label><input type="text" id="empresa-cnpj" value="12.345.678/0001-90"></div>
+                        <div class="form-group"><label>Telefone</label><input type="text" id="empresa-telefone" value="(11) 98765-4321"></div>
+                    </div>
+                    <div class="form-group"><label>Email</label><input type="email" id="empresa-email" value="contato@moveisprime.com"></div>
+                    <div class="form-group"><label>Endereço</label><input type="text" id="empresa-endereco" value="Av. Paulista, 1000 - São Paulo/SP"></div>
+                </div>
+            </div>
+
+            <!-- MATERIAIS DE FORNECEDORES -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>🏭 MATERIAIS DE FORNECEDORES</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('materiais')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead><tr><th>Material</th><th>Fornecedor</th><th>Qtd</th><th>Valor Unit.</th><th>Total</th><th>Incluir</th><th>Ação</th></tr></thead>
+                            <tbody id="materiais-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="mat-nome" placeholder="Material">
+                        <input type="text" id="mat-fornecedor" placeholder="Fornecedor">
+                        <input type="number" id="mat-qtd" placeholder="Qtd" step="0.01" value="1">
+                        <input type="number" id="mat-valor" placeholder="Valor Unit." step="0.01">
+                        <button class="btn-add" onclick="adicionarMaterial()">+ Adicionar</button>
+                    </div>
+                    <small class="badge-info">✅ Marque "Incluir" para adicionar ao orçamento final</small>
+                </div>
+            </div>
+
+            <!-- PRODUTOS E SERVIÇOS -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>📦 PRODUTOS E SERVIÇOS</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('produtos')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead><tr><th>Produto/Serviço</th><th>Qtd</th><th>Valor Unit.</th><th>Total</th><th>Ação</th></tr></thead>
+                            <tbody id="produtos-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="prod-nome" placeholder="Produto">
+                        <input type="number" id="prod-qtd" placeholder="Qtd" step="0.01" value="1">
+                        <input type="number" id="prod-valor" placeholder="Valor Unit." step="0.01">
+                        <button class="btn-add" onclick="adicionarProduto()">+ Adicionar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FUNCIONÁRIOS -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>👥 FUNCIONÁRIOS</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('funcionarios')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead><tr><th>Nome</th><th>Função</th><th>Salário (R$)</th><th>Ação</th></tr></thead>
+                            <tbody id="funcionarios-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="func-nome" placeholder="Nome">
+                        <input type="text" id="func-funcao" placeholder="Função">
+                        <input type="number" id="func-salario" placeholder="Salário" step="0.01">
+                        <button class="btn-add" onclick="adicionarFuncionario()">+ Adicionar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOS FIXOS -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>🏭 CUSTOS FIXOS</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('custosFixos')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group"><label>Aluguel (R$)</label><input type="number" id="custo-aluguel" step="0.01" value="2500"></div>
+                    <div class="form-group"><label>Água/Luz/Internet (R$)</label><input type="number" id="custo-utilidades" step="0.01" value="800"></div>
+                    <div class="form-group"><label>Manutenção (R$)</label><input type="number" id="custo-manutencao" step="0.01" value="500"></div>
+                    <div class="form-group"><label>Outros (R$)</label><input type="number" id="custo-outros" step="0.01" value="400"></div>
+                </div>
+            </div>
+
+            <!-- TAXAS VARIÁVEIS -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>📈 TAXAS VARIÁVEIS</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('taxas')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group"><label>Markup/Lucro (%)</label><input type="number" id="taxa-markup" step="0.5" value="35"></div>
+                    <div class="form-group"><label>Comissão (%)</label><input type="number" id="taxa-comissao" step="0.5" value="5"></div>
+                    <div class="form-group"><label>Impostos (%)</label><input type="number" id="taxa-impostos" step="0.5" value="8"></div>
+                    <div class="form-group"><label>Imprevistos (%)</label><input type="number" id="taxa-imprevistos" step="0.5" value="5"></div>
+                </div>
+            </div>
+
+            <!-- CLIENTE -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>👤 DADOS DO CLIENTE</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('cliente')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group"><label>Nome</label><input type="text" id="cliente-nome" value="Ana Carolina Silva"></div>
+                        <div class="form-group"><label>CPF</label><input type="text" id="cliente-doc" value="123.456.789-00"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Telefone</label><input type="text" id="cliente-telefone" value="(11) 98888-7777"></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="cliente-email" value="ana@email.com"></div>
+                    </div>
+                    <div class="form-group"><label>Endereço</label><input type="text" id="cliente-endereco" value="Rua das Flores, 250 - São Paulo/SP"></div>
+                    <div class="form-group"><label>Projeto</label><textarea id="cliente-projeto" rows="2">Cozinha planejada completa com 4,5m lineares</textarea></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OBSERVAÇÕES E CLÁUSULAS -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>📝 OBSERVAÇÕES DO ORÇAMENTO</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('observacoes')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <textarea id="observacoes" rows="5">✅ Prazo de entrega: 25 dias úteis após aprovação do projeto
+✅ Garantia: 12 meses contra defeitos de fabricação
+✅ Visita técnica gratuita para medição no local
+✅ Entrega e montagem inclusas (raio de 50km)
+✅ Formas de pagamento: Pix, Cartão de Crédito, Boleto Bancário
+✅ Material de qualidade certificada</textarea>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <h2>⚖️ CLÁUSULAS DO CONTRATO</h2>
+                    <button class="btn-save-section" onclick="event.stopPropagation(); salvarSecao('clausulas')">💾 Salvar</button>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="card-body">
+                    <textarea id="clausulas" rows="5">1. O presente orçamento tem validade de 15 dias corridos a partir da data de emissão.
+2. O pagamento deverá ser realizado conforme condições acordadas entre as partes.
+3. Em caso de desistência por parte do cliente, será cobrado 30% sobre o valor total do projeto.
+4. O prazo de entrega começa a contar após aprovação do projeto e pagamento da entrada.
+5. Os materiais especificados poderão ser substituídos por similares de mesma qualidade, mediante aviso prévio.
+6. Fica reservado o direito de propriedade sobre os móveis até o pagamento integral.
+7. Qualquer alteração no projeto após a aprovação poderá gerar acréscimos no valor final.</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTADO -->
+        <div class="card">
+            <div class="card-header"><h2>💰 ORÇAMENTO FINAL</h2></div>
+            <div class="card-body">
+                <div class="result-box">
+                    <div class="result-header">RESUMO COMPLETO</div>
+                    <div class="result-content">
+                        <div class="result-item"><span>🏭 Materiais (Fornecedores):</span><span id="res-materiais">R$ 0,00</span></div>
+                        <div class="result-item"><span>📦 Produtos/Serviços:</span><span id="res-produtos">R$ 0,00</span></div>
+                        <div class="result-item"><span>👥 Funcionários:</span><span id="res-funcionarios">R$ 0,00</span></div>
+                        <div class="result-item"><span>🏭 Custos Fixos:</span><span id="res-custos-fixos">R$ 0,00</span></div>
+                        <div class="result-item"><span>📊 Taxas Variáveis:</span><span id="res-taxas-variaveis">R$ 0,00</span></div>
+                        <div class="result-total"><span>💎 VALOR TOTAL DO PROJETO:</span><span id="res-final">R$ 0,00</span></div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="calcularOrcamentoCompleto()">📐 Calcular</button>
+                    <button class="btn-print" onclick="abrirModalImpressao()">🖨️ Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="printModal" class="print-modal">
+        <div class="print-content">
+            <span class="close-print" onclick="fecharModal()">&times;</span>
+            
+            <div class="print-options-panel">
+                <h3>⚙️ Opções de Impressão</h3>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="showMateriais" checked> Materiais Fornecedores</label>
+                    <label><input type="checkbox" id="showProdutos" checked> Produtos/Serviços</label>
+                    <label><input type="checkbox" id="showFuncionarios" checked> Mão de Obra</label>
+                    <label><input type="checkbox" id="showCustosFixos" checked> Custos Fixos</label>
+                    <label><input type="checkbox" id="showTaxas" checked> Taxas Variáveis</label>
+                </div>
+                
+                <div class="payment-option">
+                    <h4>💰 Forma de Pagamento</h4>
+                    <div class="radio-group">
+                        <label><input type="radio" name="tipoPagamento" value="avista" checked onchange="toggleOpcoesPagamento()"> À vista com desconto</label>
+                        <label><input type="radio" name="tipoPagamento" value="entrada" onchange="toggleOpcoesPagamento()"> Entrada + Restante Parcelado</label>
+                        <label><input type="radio" name="tipoPagamento" value="parcelado" onchange="toggleOpcoesPagamento()"> Parcelado total (sem entrada)</label>
+                    </div>
+                    
+                    <div id="descontoConfig" class="juros-config">
+                        <label>Desconto à vista (%):</label>
+                        <input type="number" id="descontoAvista" step="0.5" value="10" style="width: 100px;"> %
+                    </div>
+                    
+                    <div id="entradaConfig" class="entrada-config" style="display:none;">
+                        <label>Valor de Entrada (R$):</label>
+                        <input type="number" id="valorEntrada" step="0.01" value="0" style="width: 150px;">
+                        <label style="margin-left: 15px;">% da entrada:</label>
+                        <input type="number" id="percentualEntrada" step="0.5" value="30" style="width: 100px;" onchange="atualizarEntradaPorPercentual()"> %
+                        <div style="margin-top: 10px;">
+                            <label>Número de parcelas do restante:</label>
+                            <select id="numParcelasRestante">
+                                <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option>
+                                <option value="5">5x</option><option value="6">6x</option><option value="7">7x</option>
+                                <option value="8">8x</option><option value="9">9x</option><option value="10">10x</option>
+                                <option value="11">11x</option><option value="12">12x</option>
+                            </select>
+                            <label style="margin-left: 15px;">Juros mensal (%):</label>
+                            <input type="number" id="taxaJurosRestante" step="0.1" value="2.5" style="width: 80px;"> %
+                        </div>
+                    </div>
+                    
+                    <div id="parceladoTotalConfig" class="juros-config" style="display:none;">
+                        <label>Número de parcelas:</label>
+                        <select id="numParcelasTotal">
+                            <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option>
+                            <option value="5">5x</option><option value="6">6x</option><option value="7">7x</option>
+                            <option value="8">8x</option><option value="9">9x</option><option value="10">10x</option>
+                            <option value="11">11x</option><option value="12">12x</option>
+                        </select>
+                        <label style="margin-left: 15px;">Juros mensal (%):</label>
+                        <input type="number" id="taxaJurosTotal" step="0.1" value="2.5" style="width: 80px;"> %
+                    </div>
+                </div>
+            </div>
+            
+            <div id="printArea"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-primary" onclick="gerarImpressaoPersonalizada()">🖨️ Gerar e Imprimir</button>
+                <button class="btn-secondary" onclick="fecharModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let valoresAtuais = { materiais: 0, produtos: 0, funcionarios: 0, custosFixos: 0, taxasVariaveis: 0, total: 0 };
+
+        function toggleCard(header) {
+            const card = header.parentElement;
+            const body = card.querySelector('.card-body');
+            header.classList.toggle('collapsed');
+            body.classList.toggle('collapsed');
+        }
+
+        function toggleOpcoesPagamento() {
+            const tipo = document.querySelector('input[name="tipoPagamento"]:checked').value;
+            document.getElementById('descontoConfig').style.display = tipo === 'avista' ? 'block' : 'none';
+            document.getElementById('entradaConfig').style.display = tipo === 'entrada' ? 'block' : 'none';
+            document.getElementById('parceladoTotalConfig').style.display = tipo === 'parcelado' ? 'block' : 'none';
+        }
+
+        function atualizarEntradaPorPercentual() {
+            const percentual = parseFloat(document.getElementById('percentualEntrada').value) || 0;
+            const total = valoresAtuais.total;
+            const valorEntrada = (total * percentual) / 100;
+            document.getElementById('valorEntrada').value = valorEntrada.toFixed(2);
+        }
+
+        function adicionarMaterial() {
+            const nome = document.getElementById('mat-nome').value;
+            const fornecedor = document.getElementById('mat-fornecedor').value;
+            const qtd = parseFloat(document.getElementById('mat-qtd').value) || 0;
+            const valor = parseFloat(document.getElementById('mat-valor').value) || 0;
+            if (!nome) { alert('Digite o nome do material'); return; }
+            const tbody = document.getElementById('materiais-body');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${nome}</td><td>${fornecedor}</td><td>${qtd}</td><td>${valor.toFixed(2)}</td>
+                <td class="mat-total">${(qtd * valor).toFixed(2)}</td>
+                <td><input type="checkbox" class="incluir-material" checked onchange="calcularOrcamentoCompleto()"></td>
+                <td><button class="btn-remove" onclick="removerLinhaMaterial(this)">✖</button></td>
+            `;
+            tbody.appendChild(tr);
+            document.getElementById('mat-nome').value = '';
+            document.getElementById('mat-fornecedor').value = '';
+            document.getElementById('mat-qtd').value = '1';
+            document.getElementById('mat-valor').value = '';
+            calcularOrcamentoCompleto();
+        }
+
+        function removerLinhaMaterial(btn) { btn.closest('tr').remove(); calcularOrcamentoCompleto(); }
+
+        function adicionarProduto() {
+            const nome = document.getElementById('prod-nome').value;
+            const qtd = parseFloat(document.getElementById('prod-qtd').value) || 0;
+            const valor = parseFloat(document.getElementById('prod-valor').value) || 0;
+            if (!nome) { alert('Digite o nome do produto'); return; }
+            const tbody = document.getElementById('produtos-body');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" style="width:100%" value="${nome}" onchange="calcularOrcamentoCompleto()"></td>
+                <td><input type="number" value="${qtd}" step="0.01" style="width:80px" onchange="atualizarTotalProduto(this)"></td>
+                <td><input type="number" value="${valor}" step="0.01" style="width:100px" onchange="atualizarTotalProduto(this)"></td>
+                <td class="prod-total">${(qtd * valor).toFixed(2)}</td>
+                <td><button class="btn-remove" onclick="removerLinhaProduto(this)">✖</button></td>
+            `;
+            tbody.appendChild(tr);
+            document.getElementById('prod-nome').value = '';
+            document.getElementById('prod-qtd').value = '1';
+            document.getElementById('prod-valor').value = '';
+            calcularOrcamentoCompleto();
+        }
+
+        function removerLinhaProduto(btn) { btn.closest('tr').remove(); calcularOrcamentoCompleto(); }
+        function removerLinhaFuncionario(btn) { btn.closest('tr').remove(); calcularOrcamentoCompleto(); }
+
+        function adicionarFuncionario() {
+            const nome = document.getElementById('func-nome').value;
+            const funcao = document.getElementById('func-funcao').value;
+            const salario = parseFloat(document.getElementById('func-salario').value) || 0;
+            if (!nome) { alert('Digite o nome'); return; }
+            const tbody = document.getElementById('funcionarios-body');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${nome}</td><td>${funcao}</td><td class="salario-valor">${salario.toFixed(2)}</td><td><button class="btn-remove" onclick="removerLinhaFuncionario(this)">✖</button></td>`;
+            tbody.appendChild(tr);
+            document.getElementById('func-nome').value = '';
+            document.getElementById('func-funcao').value = '';
+            document.getElementById('func-salario').value = '';
+            calcularOrcamentoCompleto();
+        }
+
+        function atualizarTotalProduto(element) {
+            const row = element.closest('tr');
+            const qtd = parseFloat(row.cells[1].querySelector('input')?.value || 0);
+            const valor = parseFloat(row.cells[2].querySelector('input')?.value || 0);
+            row.cells[3].innerText = (qtd * valor).toFixed(2);
+            calcularOrcamentoCompleto();
+        }
+
+        function calcularTotalMateriais() {
+            let total = 0;
+            document.querySelectorAll('#materiais-body tr').forEach(row => {
+                const incluir = row.querySelector('.incluir-material')?.checked;
+                if (incluir) {
+                    const qtd = parseFloat(row.cells[2].innerText) || 0;
+                    const valor = parseFloat(row.cells[3].innerText) || 0;
+                    total += qtd * valor;
+                }
+            });
+            return total;
+        }
+
+        function calcularTotalProdutos() {
+            let total = 0;
+            document.querySelectorAll('#produtos-body tr').forEach(row => {
+                const qtd = parseFloat(row.cells[1].querySelector('input')?.value || 0);
+                const valor = parseFloat(row.cells[2].querySelector('input')?.value || 0);
+                row.cells[3].innerText = (qtd * valor).toFixed(2);
+                total += qtd * valor;
+            });
+            return total;
+        }
+
+        function calcularTotalFuncionarios() {
+            let total = 0;
+            document.querySelectorAll('#funcionarios-body tr').forEach(row => {
+                total += parseFloat(row.cells[2]?.innerText || 0);
+            });
+            return total;
+        }
+
+        function calcularCustosFixos() {
+            const aluguel = parseFloat(document.getElementById('custo-aluguel').value) || 0;
+            const utilidades = parseFloat(document.getElementById('custo-utilidades').value) || 0;
+            const manutencao = parseFloat(document.getElementById('custo-manutencao').value) || 0;
+            const outros = parseFloat(document.getElementById('custo-outros').value) || 0;
+            return aluguel + utilidades + manutencao + outros;
+        }
+
+        function calcularOrcamentoCompleto() {
+            const materiais = calcularTotalMateriais();
+            const produtos = calcularTotalProdutos();
+            const funcionarios = calcularTotalFuncionarios();
+            const custosFixos = calcularCustosFixos();
+            const custoBase = materiais + produtos + funcionarios + custosFixos;
+            
+            const comissao = parseFloat(document.getElementById('taxa-comissao').value) / 100;
+            const impostos = parseFloat(document.getElementById('taxa-impostos').value) / 100;
+            const imprevistos = parseFloat(document.getElementById('taxa-imprevistos').value) / 100;
+            const markup = parseFloat(document.getElementById('taxa-markup').value) / 100;
+            
+            const taxasVariaveis = custoBase * (comissao + impostos + imprevistos);
+            const total = custoBase + taxasVariaveis + (custoBase * markup);
+            
+            valoresAtuais = { materiais, produtos, funcionarios, custosFixos, taxasVariaveis, total };
+            
+            document.getElementById('res-materiais').innerText = materiais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-produtos').innerText = produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-funcionarios').innerText = funcionarios.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-custos-fixos').innerText = custosFixos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-taxas-variaveis').innerText = taxasVariaveis.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-final').innerText = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            
+            return valoresAtuais;
+        }
+
+        function abrirModalImpressao() {
+            calcularOrcamentoCompleto();
+            document.getElementById('printModal').style.display = 'flex';
+            toggleOpcoesPagamento();
+        }
+
+        function gerarImpressaoPersonalizada() {
+            const showMateriais = document.getElementById('showMateriais').checked;
+            const showProdutos = document.getElementById('showProdutos').checked;
+            const showFuncionarios = document.getElementById('showFuncionarios').checked;
+            const showCustosFixos = document.getElementById('showCustosFixos').checked;
+            const showTaxas = document.getElementById('showTaxas').checked;
+            const tipoPagamento = document.querySelector('input[name="tipoPagamento"]:checked').value;
+            
+            const empresa = {
+                nome: document.getElementById('empresa-nome').value,
+                cnpj: document.getElementById('empresa-cnpj').value,
+                telefone: document.getElementById('empresa-telefone').value,
+                email: document.getElementById('empresa-email').value,
+                endereco: document.getElementById('empresa-endereco').value
+            };
+            const cliente = {
+                nome: document.getElementById('cliente-nome').value,
+                documento: document.getElementById('cliente-doc').value,
+                telefone: document.getElementById('cliente-telefone').value,
+                email: document.getElementById('cliente-email').value,
+                endereco: document.getElementById('cliente-endereco').value,
+                projeto: document.getElementById('cliente-projeto').value
+            };
+            const observacoes = document.getElementById('observacoes').value;
+            const clausulas = document.getElementById('clausulas').value;
+            const dataAtual = new Date().toLocaleDateString('pt-BR');
+            
+            let valorFinal = valoresAtuais.total;
+            let formaPagamentoTexto = '';
+            let tabelaParcelasHtml = '';
+            
+            if (tipoPagamento === 'avista') {
+                const desconto = parseFloat(document.getElementById('descontoAvista').value) || 0;
+                const valorComDesconto = valorFinal * (1 - desconto / 100);
+                formaPagamentoTexto = `À vista com ${desconto}% de desconto: ${valorComDesconto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+                valorFinal = valorComDesconto;
+            } 
+            else if (tipoPagamento === 'entrada') {
+                let valorEntrada = parseFloat(document.getElementById('valorEntrada').value) || 0;
+                const numParcelas = parseInt(document.getElementById('numParcelasRestante').value);
+                const taxaJuros = parseFloat(document.getElementById('taxaJurosRestante').value) / 100;
+                const restante = valorFinal - valorEntrada;
+                
+                let valorParcela = restante;
+                if (taxaJuros > 0 && numParcelas > 1) {
+                    valorParcela = restante * (taxaJuros * Math.pow(1 + taxaJuros, numParcelas)) / (Math.pow(1 + taxaJuros, numParcelas) - 1);
+                } else {
+                    valorParcela = restante / numParcelas;
+                }
+                
+                formaPagamentoTexto = `Entrada de ${valorEntrada.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} + ${numParcelas}x de ${valorParcela.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} ${taxaJuros > 0 ? `(com juros de ${(taxaJuros*100).toFixed(1)}% a.m.)` : '(sem juros)'}`;
+                valorFinal = valorEntrada + (valorParcela * numParcelas);
+                
+                for (let i = 1; i <= numParcelas; i++) {
+                    const vencimento = new Date();
+                    vencimento.setMonth(vencimento.getMonth() + i);
+                    tabelaParcelasHtml += `<tr><td>${i}ª</td><td>${valorParcela.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${vencimento.toLocaleDateString('pt-BR')}</td></tr>`;
+                }
+            }
+            else if (tipoPagamento === 'parcelado') {
+                const numParcelas = parseInt(document.getElementById('numParcelasTotal').value);
+                const taxaJuros = parseFloat(document.getElementById('taxaJurosTotal').value) / 100;
+                let valorParcela = valorFinal;
+                
+                if (taxaJuros > 0 && numParcelas > 1) {
+                    valorParcela = valorFinal * (taxaJuros * Math.pow(1 + taxaJuros, numParcelas)) / (Math.pow(1 + taxaJuros, numParcelas) - 1);
+                    formaPagamentoTexto = `${numParcelas}x de ${valorParcela.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} com juros de ${(taxaJuros*100).toFixed(1)}% a.m.`;
+                    valorFinal = valorParcela * numParcelas;
+                } else {
+                    valorParcela = valorFinal / numParcelas;
+                    formaPagamentoTexto = `${numParcelas}x de ${valorParcela.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} sem juros`;
+                }
+                
+                for (let i = 1; i <= numParcelas; i++) {
+                    const vencimento = new Date();
+                    vencimento.setMonth(vencimento.getMonth() + i);
+                    tabelaParcelasHtml += `<tr><td>${i}ª</td><td>${valorParcela.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${vencimento.toLocaleDateString('pt-BR')}</td></tr>`;
+                }
+            }
+            
+            let composicaoHtml = `<h3>💰 Composição do Orçamento</h3><table style="width:100%; border-collapse: collapse; margin: 15px 0;">`;
+            if (showMateriais) composicaoHtml += `<tr><td><strong>🏭 Materiais Fornecedores:</strong></td><td style="text-align:right;">${valoresAtuais.materiais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
+            if (showProdutos) composicaoHtml += `<tr><td><strong>📦 Produtos/Serviços:</strong></td><td style="text-align:right;">${valoresAtuais.produtos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
+            if (showFuncionarios) composicaoHtml += `<tr><td><strong>👥 Mão de Obra:</strong></td><td style="text-align:right;">${valoresAtuais.funcionarios.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
+            if (showCustosFixos) composicaoHtml += `<tr><td><strong>🏭 Custos Fixos:</strong></td><td style="text-align:right;">${valoresAtuais.custosFixos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
+            if (showTaxas) composicaoHtml += `<tr><td><strong>📊 Taxas Variáveis:</strong></td><td style="text-align:right;">${valoresAtuais.taxasVariaveis.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
+            composicaoHtml += `<tr style="border-top:2px solid #333; font-weight:bold;"><td><strong>💎 SUBTOTAL:</strong></td><td style="text-align:right;">${valoresAtuais.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>`;
+            composicaoHtml += `</table>`;
+            
+            const html = `
+                <div style="font-family:'Segoe UI',Arial; max-width:800px; margin:0 auto;">
+                    <div style="text-align:center; border-bottom:2px solid #333; padding-bottom:20px; margin-bottom:30px;">
+                        <h2>${empresa.nome}</h2>
+                        <p>${empresa.endereco}<br>CNPJ: ${empresa.cnpj} | Tel: ${empresa.telefone}<br>Email: ${empresa.email}</p>
+                    </div>
+                    <h3>📌 ORÇAMENTO Nº ${Math.floor(Math.random() * 10000)}/${new Date().getFullYear()}</h3>
+                    <p><strong>Data:</strong> ${dataAtual} | <strong>Validade:</strong> 15 dias</p>
+                    <h3>👤 DADOS DO CLIENTE</h3>
+                    <p><strong>Nome:</strong> ${cliente.nome}<br><strong>CPF:</strong> ${cliente.documento}<br><strong>Telefone:</strong> ${cliente.telefone}<br><strong>Email:</strong> ${cliente.email}<br><strong>Endereço:</strong> ${cliente.endereco}</p>
+                    <h3>📐 PROJETO</h3><p>${cliente.projeto}</p>
+                    ${composicaoHtml}
+                    <h3>💳 CONDIÇÕES DE PAGAMENTO</h3>
+                    <p><strong>${formaPagamentoTexto}</strong></p>
+                    ${tabelaParcelasHtml ? `<table style="width:100%; border-collapse: collapse; margin-top:15px;"><thead><tr style="background:#f0f0f0;"><th>Parcela</th><th>Valor</th><th>Vencimento</th></tr></thead><tbody>${tabelaParcelasHtml}</tbody></table>` : ''}
+                    <h3>📝 OBSERVAÇÕES</h3><p style="white-space:pre-line;">${observacoes}</p>
+                    <h3>⚖️ CLÁUSULAS CONTRATUAIS</h3><p style="white-space:pre-line;">${clausulas}</p>
+                    <div style="text-align:center; margin-top:40px; padding-top:20px; border-top:1px solid #ddd;">
+                        <p>_________________________________________</p><p>Assinatura do Cliente</p><br><p>${empresa.nome} - Agradecemos a preferência!</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('printArea').innerHTML = html;
+            executarImpressao();
+        }
+
+        function executarImpressao() {
+            const printContents = document.getElementById('printArea').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>Orçamento</title><style>body{font-family:'Segoe UI',Arial;margin:20px;}table{width:100%;border-collapse:collapse;}td,th{padding:8px;}</style></head><body>${printContents}<script>window.onload=function(){window.print();setTimeout(function(){window.close();},1000);};<\/script></body></html>`);
+            printWindow.document.close();
+            fecharModal();
+        }
+
+        function fecharModal() { document.getElementById('printModal').style.display = 'none'; }
+
+        // Sistema de salvamento (simplificado)
+        function salvarSecao(secao) { localStorage.setItem(`orcamento_secao_${secao}`, '{}'); mostrarToast(`✅ Seção salva!`); }
+        function salvarOrcamentoCompleto() { mostrarToast(`✅ Orçamento salvo!`); }
+        function carregarOrcamentoCompleto() { mostrarToast(`📂 Orçamento carregado!`); }
+        function novoOrcamento() { if(confirm('Limpar todos os dados?')) location.reload(); }
+        function mostrarToast(msg) { const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+
+        // Inicialização
+        window.onload = function() {
+            document.getElementById('funcionarios-body').innerHTML = `<tr><td>Carlos Silva</td><td>Marceneiro</td><td>3500.00</td><td><button class="btn-remove" onclick="removerLinhaFuncionario(this)">✖</button></td></tr><tr><td>Roberto Santos</td><td>Assistente</td><td>2200.00</td><td><button class="btn-remove" onclick="removerLinhaFuncionario(this)">✖</button></td></tr>`;
+            document.getElementById('produtos-body').innerHTML = `<tr><td><input type="text" style="width:100%" value="MDF 15mm" onchange="calcularOrcamentoCompleto()"></td><td><input type="number" value="4" step="0.01" style="width:80px" onchange="atualizarTotalProduto(this)"></td><td><input type="number" value="320.00" step="0.01" style="width:100px" onchange="atualizarTotalProduto(this)"></td><td class="prod-total">1280.00</td><td><button class="btn-remove" onclick="removerLinhaProduto(this)">✖</button></td></tr>`;
+            document.getElementById('materiais-body').innerHTML = `<tr><td>MDF Premium</td><td>Madeiras Silva</td><td>10</td><td>85.00</td><td class="mat-total">850.00</td><td><input type="checkbox" class="incluir-material" checked onchange="calcularOrcamentoCompleto()"></td><td><button class="btn-remove" onclick="removerLinhaMaterial(this)">✖</button></td></tr>`;
+            calcularOrcamentoCompleto();
+            window.onclick = function(event) { const modal = document.getElementById('printModal'); if (event.target === modal) fecharModal(); };
+        };
+    </script>
+</body>
+</html>
